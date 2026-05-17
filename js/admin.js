@@ -92,13 +92,17 @@ function load(key, def) {
 function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
 /* ─── TOAST ────────────────────────────────────────────────── */
-function showToast(id, msg = 'Saved!', isError = false) {
+function showToast(id, msg = '✓ Saved', isError = false) {
   const el = document.getElementById(id);
   if (!el) return;
   el.textContent = msg;
   el.className = 'save-toast' + (isError ? ' error' : '');
   el.classList.remove('hidden');
-  setTimeout(() => el.classList.add('hidden'), 2500);
+  clearTimeout(el._hideTimer);
+  el._hideTimer = setTimeout(() => {
+    el.classList.add('hiding');
+    setTimeout(() => el.classList.add('hidden'), 260);
+  }, 2400);
 }
 
 /* ─── PROFILE TAB ──────────────────────────────────────────── */
