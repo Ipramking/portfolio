@@ -398,7 +398,10 @@ const SAVE_HANDLERS = {
 };
 
 function switchTab(name) {
-  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(t => {
+    t.classList.remove('active');
+    t.classList.remove('hidden');   /* remove the hard display:none from initial HTML */
+  });
   document.querySelectorAll('.sidebar-nav__item').forEach(b => b.classList.remove('active'));
   document.getElementById(`tab-${name}`).classList.add('active');
   document.querySelector(`[data-tab="${name}"]`).classList.add('active');
