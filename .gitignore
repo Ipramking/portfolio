@@ -1,0 +1,5 @@
+.claude/
+*.skill
+*.zip
+Thumbs.db
+.DS_Store

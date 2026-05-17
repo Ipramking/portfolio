@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portfolio — Full-stack developer showcasing projects and builds." />
+  <title>Portfolio | Your Name</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Devicons for skill icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ─── NAVBAR ─────────────────────────────────────────── -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <a href="#hero" class="navbar__logo">YourName<span class="accent">.</span></a>
+
+      <nav class="navbar__links" id="navLinks">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ─── HERO ────────────────────────────────────────────── -->
+    <section class="hero" id="hero">
+      <div class="hero__bg-grid" aria-hidden="true"></div>
+      <div class="container hero__content reveal">
+        <p class="hero__greeting">Hi, I'm</p>
+        <h1 class="hero__name">Your Name<span class="accent">.</span></h1>
+        <p class="hero__role"><span class="mono">&lt;</span> <span id="typed-role"></span><span class="type-cursor" aria-hidden="true">|</span> <span class="mono">/&gt;</span></p>
+        <p class="hero__tagline">I build things for the web — clean, fast, and purposeful.</p>
+        <div class="hero__cta">
+          <a href="#projects" class="btn btn--primary">View Projects</a>
+          <a href="#contact" class="btn btn--outline">Contact Me</a>
+        </div>
+      </div>
+      <div class="hero__scroll-hint" aria-hidden="true">
+        <span class="mono">scroll</span>
+        <div class="hero__scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- ─── ABOUT ────────────────────────────────────────────── -->
+    <section class="section about" id="about">
+      <div class="container">
+        <h2 class="section__title reveal">About Me</h2>
+        <div class="about__grid">
+          <div class="about__text reveal">
+            <p id="about-bio1">
+              I'm a passionate developer based in [Your City]. I love turning complex problems into
+              simple, beautiful, and intuitive solutions. When I'm not pushing code, I'm probably
+              exploring new technologies or working on side projects.
+            </p>
+            <p id="about-bio2">
+              I care deeply about clean architecture, performance, and shipping things that actually work.
+            </p>
+            <ul class="about__highlights">
+              <li><span class="accent mono">→</span> <span id="about-h1">[Your University / Bootcamp]</span></li>
+              <li><span class="accent mono">→</span> <span id="about-h2">[Your current role or status]</span></li>
+              <li><span class="accent mono">→</span> <span id="about-h3">Open to opportunities</span></li>
+            </ul>
+          </div>
+          <div class="about__photo reveal">
+            <div class="photo-frame">
+              <img src="assets/profile.jpg" alt="Profile photo" onerror="this.style.display='none';this.parentElement.classList.add('photo-frame--empty')" />
+              <div class="photo-frame__placeholder" aria-hidden="true">
+                <span class="mono">profile.jpg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SKILLS ───────────────────────────────────────────── -->
+    <section class="section skills" id="skills">
+      <div class="container">
+        <h2 class="section__title reveal">Skills</h2>
+        <div class="skills__groups" id="skillsGrid">
+          <!-- Injected by main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── PROJECTS ─────────────────────────────────────────── -->
+    <section class="section projects" id="projects">
+      <div class="container">
+        <h2 class="section__title reveal">Projects</h2>
+        <p class="section__subtitle reveal">Things I've built</p>
+        <div class="projects__grid" id="projectsGrid">
+          <!-- Injected by main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── CONTACT ──────────────────────────────────────────── -->
+    <section class="section contact" id="contact">
+      <div class="container contact__inner reveal">
+        <h2 class="section__title">Let's Talk</h2>
+        <p class="contact__sub">Have a project, a question, or just want to say hi?</p>
+        <a href="mailto:your@email.com" class="btn btn--primary contact__email">your@email.com</a>
+
+        <div class="contact__socials" id="contactSocials">
+          <!-- Injected by main.js -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ─── FOOTER ───────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <p class="footer__copy">© <span id="year"></span> Your Name. Built with HTML, CSS & JS.</p>
+      <a href="#hero" class="footer__top" aria-label="Back to top">↑ Top</a>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
