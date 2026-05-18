@@ -490,6 +490,10 @@ ul { list-style: none; }
   opacity: 0;
   position: absolute;
   inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 2;
+  transition: opacity .4s ease;
 }
 
 .project-card__thumb-img.loaded { opacity: 1; }
@@ -497,6 +501,7 @@ ul { list-style: none; }
 .project-card__thumb-skeleton {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(
     90deg,
     var(--surface) 25%,

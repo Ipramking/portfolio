@@ -219,16 +219,17 @@ function renderProjects() {
     return `
     <article class="project-card reveal">
       <div class="project-card__thumb">
-        ${thumb ? `<div class="project-card__thumb-skeleton" aria-hidden="true"></div>
-          <img
-            src="${thumb}"
-            alt="${p.title} preview"
-            loading="lazy"
-            class="project-card__thumb-img"
-            onload="this.classList.add('loaded');this.previousElementSibling.style.display='none'"
-            onerror="this.style.display='none'"
-          />` : ''}
-        ${thumbPlaceholder()}
+        ${thumb
+          ? `<div class="project-card__thumb-skeleton" aria-hidden="true"></div>
+             <img
+               src="${thumb}"
+               alt="${p.title} preview"
+               loading="lazy"
+               class="project-card__thumb-img"
+               onload="this.classList.add('loaded');this.previousElementSibling.style.display='none'"
+               onerror="this.style.display='none';this.previousElementSibling.style.display='none'"
+             />`
+          : thumbPlaceholder()}
       </div>
       <div class="project-card__body">
         <h3 class="project-card__title">${p.title}</h3>
