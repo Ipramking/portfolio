@@ -203,15 +203,31 @@ function thumbPlaceholder() {
   `;
 }
 
+function projectThumbUrl(p) {
+  const target = p.live || p.github || '';
+  if (!target) return null;
+  return `https://image.thum.io/get/width/1280/crop/720/noanimate/${target}`;
+}
+
 function renderProjects() {
   const grid = document.getElementById('projectsGrid');
   if (!grid) return;
   const projects = loadData(LS.projects, DEFAULT_PROJECTS);
 
-  grid.innerHTML = projects.map(p => `
+  grid.innerHTML = projects.map(p => {
+    const thumb = projectThumbUrl(p);
+    return `
     <article class="project-card reveal">
       <div class="project-card__thumb">
-        ${p.image ? `<img src="${p.image}" alt="${p.title}" loading="lazy" onerror="this.style.display='none'">` : ''}
+        ${thumb ? `<div class="project-card__thumb-skeleton" aria-hidden="true"></div>
+          <img
+            src="${thumb}"
+            alt="${p.title} preview"
+            loading="lazy"
+            class="project-card__thumb-img"
+            onload="this.classList.add('loaded');this.previousElementSibling.style.display='none'"
+            onerror="this.style.display='none'"
+          />` : ''}
         ${thumbPlaceholder()}
       </div>
       <div class="project-card__body">
@@ -236,7 +252,8 @@ function renderProjects() {
         </div>
       </div>
     </article>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function renderSocials() {

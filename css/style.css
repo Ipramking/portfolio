@@ -483,7 +483,33 @@ ul { list-style: none; }
 .project-card__thumb img {
   width: 100%; height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
+  transition: transform 0.4s ease, opacity .3s ease;
+}
+
+.project-card__thumb-img {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+}
+
+.project-card__thumb-img.loaded { opacity: 1; }
+
+.project-card__thumb-skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--surface) 25%,
+    color-mix(in srgb, var(--accent) 5%, var(--surface)) 50%,
+    var(--surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
 }
 
 .project-card:hover .project-card__thumb img { transform: scale(1.04); }

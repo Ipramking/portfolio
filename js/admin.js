@@ -229,13 +229,9 @@ function renderProjectsEditor() {
         <button class="del-btn" data-del-project="${pi}">✕ Remove</button>
       </div>
       <div class="project-block__body">
-        <div class="form-group">
+        <div class="form-group full-width">
           <label class="form-label">Title</label>
           <input class="form-input" value="${esc(p.title)}" data-pi="${pi}" data-pfield="title" />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Image path (assets/...)</label>
-          <input class="form-input" value="${esc(p.image)}" data-pi="${pi}" data-pfield="image" />
         </div>
         <div class="form-group full-width">
           <label class="form-label">Description</label>
@@ -243,11 +239,11 @@ function renderProjectsEditor() {
         </div>
         <div class="form-group">
           <label class="form-label">GitHub URL</label>
-          <input class="form-input" value="${esc(p.github)}" data-pi="${pi}" data-pfield="github" />
+          <input class="form-input" value="${esc(p.github)}" data-pi="${pi}" data-pfield="github" placeholder="https://github.com/..." />
         </div>
         <div class="form-group">
-          <label class="form-label">Live URL (optional)</label>
-          <input class="form-input" value="${esc(p.live)}" data-pi="${pi}" data-pfield="live" />
+          <label class="form-label">Live URL → used as preview thumbnail</label>
+          <input class="form-input" value="${esc(p.live)}" data-pi="${pi}" data-pfield="live" placeholder="https://your-project.vercel.app" />
         </div>
         <div class="form-group full-width">
           <label class="form-label">Tech Tags</label>
