@@ -3,10 +3,12 @@
    These defaults are used only when no admin data exists yet.
 ──────────────────────────────────────────────────────────────── */
 const LS = {
-  profile:  'portfolio_profile',
-  skills:   'portfolio_skills',
-  projects: 'portfolio_projects',
-  socials:  'portfolio_socials',
+  profile:   'portfolio_profile',
+  skills:    'portfolio_skills',
+  projects:  'portfolio_projects',
+  socials:   'portfolio_socials',
+  building:  'portfolio_building',
+  blog:      'portfolio_blog',
 };
 
 function loadData(key, fallback) {
@@ -110,6 +112,17 @@ const DEFAULT_SOCIALS = [
   { name: 'LinkedIn',    url: 'https://linkedin.com/in/yourusername' },
   { name: 'Twitter / X', url: 'https://twitter.com/yourusername' },
 ];
+
+const DEFAULT_BUILDING = {
+  show:        true,
+  title:       'Portfolio Website',
+  description: 'Building my personal portfolio with a hidden admin panel, live content editing, and smooth animations.',
+  status:      'In Progress',
+  tags:        ['HTML', 'CSS', 'JavaScript'],
+  link:        '',
+};
+
+const DEFAULT_BLOG = [];
 
 /* ─── PROFILE HYDRATION ───────────────────────────────────────── */
 function hydrateProfile() {
@@ -292,6 +305,136 @@ function initMobileNav() {
   });
 }
 
+/* ─── CURRENTLY BUILDING ─────────────────────────────────────── */
+function renderBuilding() {
+  const el = document.getElementById('buildingCard');
+  if (!el) return;
+  const d = loadData(LS.building, DEFAULT_BUILDING);
+  if (!d || d.show === false) { el.closest('.building')?.classList.add('hidden'); return; }
+
+  el.innerHTML = `
+    <div class="building-card reveal">
+      <div class="building-card__left">
+        <span class="building-card__live"><span class="live-dot"></span> Live build</span>
+        <h3 class="building-card__title">${d.title}</h3>
+        <p class="building-card__desc">${d.description}</p>
+        <div class="building-card__tags">
+          ${(d.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+        ${d.link ? `
+          <a href="${d.link}" target="_blank" rel="noopener noreferrer" class="building-card__link">
+            View repo
+            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>` : ''}
+      </div>
+      <div class="building-card__right">
+        <span class="building-card__status-label">Status</span>
+        <span class="building-card__status-badge">${d.status}</span>
+      </div>
+    </div>
+  `;
+}
+
+/* ─── BLOG / DEVLOG ───────────────────────────────────────────── */
+function readTime(text) {
+  const words = (text || '').trim().split(/\s+/).length;
+  return Math.max(1, Math.round(words / 200)) + ' min read';
+}
+
+function formatDate(iso) {
+  try {
+    return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  } catch { return iso; }
+}
+
+function renderMarkdown(text) {
+  return (text || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,     '<em>$1</em>')
+    .replace(/`(.+?)`/g,       '<code>$1</code>')
+    .split(/\n\n+/)
+    .map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`)
+    .join('');
+}
+
+function renderBlog() {
+  const grid  = document.getElementById('blogGrid');
+  const empty = document.getElementById('blogEmpty');
+  if (!grid) return;
+
+  const posts = (loadData(LS.blog, DEFAULT_BLOG) || [])
+    .filter(p => p.published)
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  if (!posts.length) {
+    grid.innerHTML = '';
+    empty?.classList.remove('hidden');
+    return;
+  }
+
+  empty?.classList.add('hidden');
+  grid.innerHTML = posts.map(p => `
+    <article class="blog-card reveal" data-post-id="${p.id}" tabindex="0" role="button" aria-label="Read: ${p.title}">
+      <div class="blog-card__meta">
+        <span class="blog-card__date">${formatDate(p.date)}</span>
+        <span class="blog-card__read-time">${readTime(p.content)}</span>
+      </div>
+      <h3 class="blog-card__title">${p.title}</h3>
+      <p class="blog-card__excerpt">${(p.content || '').replace(/\*\*|__|\*|_|`/g, '').slice(0, 180)}…</p>
+      <div class="blog-card__tags">
+        ${(p.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}
+      </div>
+      <div class="blog-card__footer">
+        Read post
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </div>
+    </article>
+  `).join('');
+
+  grid.querySelectorAll('.blog-card').forEach(card => {
+    const open = () => openBlogModal(+card.dataset.postId);
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(); });
+  });
+}
+
+/* ─── BLOG MODAL ──────────────────────────────────────────────── */
+function openBlogModal(id) {
+  const posts   = loadData(LS.blog, DEFAULT_BLOG) || [];
+  const post    = posts.find(p => p.id === id);
+  if (!post) return;
+
+  const overlay = document.getElementById('blogModal');
+  const content = document.getElementById('blogModalContent');
+  if (!overlay || !content) return;
+
+  content.innerHTML = `
+    <p class="blog-modal__label">Devlog</p>
+    <h2 class="blog-modal__title">${post.title}</h2>
+    <div class="blog-modal__meta">
+      <span class="blog-modal__date">${formatDate(post.date)}</span>
+      <span class="blog-modal__read-time">${readTime(post.content)}</span>
+      <div class="blog-modal__tags">
+        ${(post.tags || []).map(t => `<span class="tag">${t}</span>`).join('')}
+      </div>
+    </div>
+    <div class="blog-modal__body">${renderMarkdown(post.content)}</div>
+  `;
+
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeBlogModal() {
+  const overlay = document.getElementById('blogModal');
+  if (!overlay) return;
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
 /* ─── TYPEWRITER ──────────────────────────────────────────────── */
 function initTypewriter() {
   const el = document.getElementById('typed-role');
@@ -352,9 +495,18 @@ document.addEventListener('DOMContentLoaded', () => {
   hydrateProfile();
   renderSkills();
   renderProjects();
+  renderBuilding();
+  renderBlog();
   renderSocials();
   setYear();
   initTypewriter();
+
+  /* modal close handlers */
+  document.getElementById('blogModalClose')?.addEventListener('click', closeBlogModal);
+  document.getElementById('blogModal')?.addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeBlogModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBlogModal(); });
 
   requestAnimationFrame(() => {
     initScrollReveal();

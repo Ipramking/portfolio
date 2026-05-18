@@ -24,10 +24,12 @@
       <a href="#hero" class="navbar__logo">YourName<span class="accent">.</span></a>
 
       <nav class="navbar__links" id="navLinks">
-        <a href="#about" class="nav-link">About</a>
-        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#about"    class="nav-link">About</a>
+        <a href="#skills"   class="nav-link">Skills</a>
         <a href="#projects" class="nav-link">Projects</a>
-        <a href="#contact" class="nav-link">Contact</a>
+        <a href="#building" class="nav-link">Building</a>
+        <a href="#blog"     class="nav-link">Blog</a>
+        <a href="#contact"  class="nav-link">Contact</a>
       </nav>
 
       <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
@@ -109,6 +111,35 @@
         </div>
       </div>
     </section>
+
+    <!-- ─── CURRENTLY BUILDING ────────────────────────────────── -->
+    <section class="section building" id="building">
+      <div class="container">
+        <p class="section__label reveal">What I'm working on</p>
+        <h2 class="section__title reveal">Currently <span class="accent">Building</span></h2>
+        <div id="buildingCard"><!-- Injected by main.js --></div>
+      </div>
+    </section>
+
+    <!-- ─── BLOG / DEVLOG ───────────────────────────────────────── -->
+    <section class="section blog" id="blog">
+      <div class="container">
+        <p class="section__label reveal">Thoughts & updates</p>
+        <h2 class="section__title reveal">Dev<span class="accent">log</span></h2>
+        <div class="blog__grid" id="blogGrid"><!-- Injected by main.js --></div>
+        <p class="blog__empty hidden" id="blogEmpty">No posts yet — check back soon.</p>
+      </div>
+    </section>
+
+    <!-- ─── BLOG POST MODAL ─────────────────────────────────────── -->
+    <div class="blog-modal-overlay" id="blogModal" aria-hidden="true" role="dialog">
+      <div class="blog-modal">
+        <button class="blog-modal__close" id="blogModalClose" aria-label="Close post">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div class="blog-modal__inner" id="blogModalContent"></div>
+      </div>
+    </div>
 
     <!-- ─── CONTACT ──────────────────────────────────────────── -->
     <section class="section contact" id="contact">

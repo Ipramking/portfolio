@@ -366,6 +366,164 @@ document.getElementById('addSocial').addEventListener('click', () => {
   renderSocialsEditor();
 });
 
+/* ─── BUILDING TAB ─────────────────────────────────────────── */
+function loadBuildingTab() {
+  const d = load(LS.building || 'portfolio_building', {
+    show: true, title: '', description: '', status: 'In Progress', tags: [], link: '',
+  });
+  document.getElementById('bld-show').checked    = d.show !== false;
+  document.getElementById('bld-title').value     = d.title       || '';
+  document.getElementById('bld-desc').value      = d.description || '';
+  document.getElementById('bld-link').value      = d.link        || '';
+  document.getElementById('bld-tags').value      = (d.tags || []).join(', ');
+  const sel = document.getElementById('bld-status');
+  if (sel) sel.value = d.status || 'In Progress';
+}
+
+function saveBuilding() {
+  const tagsRaw = document.getElementById('bld-tags').value;
+  const tags    = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
+  save('portfolio_building', {
+    show:        document.getElementById('bld-show').checked,
+    title:       document.getElementById('bld-title').value.trim(),
+    description: document.getElementById('bld-desc').value.trim(),
+    status:      document.getElementById('bld-status').value,
+    tags,
+    link:        document.getElementById('bld-link').value.trim(),
+  });
+  showToast('toast-building');
+}
+
+/* ─── BLOG TAB ──────────────────────────────────────────────── */
+let blogData = [];
+
+function nextBlogId() {
+  return blogData.length ? Math.max(...blogData.map(p => p.id)) + 1 : 1;
+}
+
+function renderBlogEditor() {
+  const container = document.getElementById('blogEditor');
+  if (!container) return;
+
+  if (!blogData.length) {
+    container.innerHTML = `<p style="color:var(--muted);font-family:var(--font-mono);font-size:.85rem;padding:1.5rem 0">No posts yet — click "+ New Post" to get started.</p>`;
+    return;
+  }
+
+  container.innerHTML = blogData.map((p, i) => `
+    <div class="project-block ${p._open ? '' : 'collapsed'}" id="blog-block-${p.id}">
+      <div class="project-block__header">
+        <div class="project-block__title-row">
+          <span class="project-block__chevron">▾</span>
+          <span>${esc(p.title) || 'Untitled Post'}</span>
+          <span style="font-family:var(--font-mono);font-size:.7rem;padding:.15rem .55rem;border-radius:4px;background:${p.published ? 'color-mix(in srgb,var(--accent) 12%,transparent)' : 'var(--bg)'};color:${p.published ? 'var(--accent)' : 'var(--muted)'}">
+            ${p.published ? 'Live' : 'Draft'}
+          </span>
+        </div>
+        <div style="display:flex;gap:.5rem;align-items:center">
+          <button class="btn btn--primary" style="font-size:.75rem;padding:.4rem .85rem" data-save-post="${p.id}">Save</button>
+          <button class="del-btn" data-del-post="${i}">✕ Delete</button>
+        </div>
+      </div>
+      <div class="project-block__body">
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input class="form-input" value="${esc(p.title)}" data-bi="${i}" data-bfield="title" placeholder="Post title" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-input" value="${p.date || ''}" data-bi="${i}" data-bfield="date" />
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">Tags (comma-separated)</label>
+          <input class="form-input" value="${esc((p.tags||[]).join(', '))}" data-bi="${i}" data-bfield="tags" placeholder="web, devlog, react" />
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">Content — **bold**, *italic*, \`code\`, double-newline for paragraphs</label>
+          <textarea class="form-input form-textarea" style="min-height:200px" data-bi="${i}" data-bfield="content" placeholder="Write your post here...">${esc(p.content)}</textarea>
+        </div>
+        <div class="form-group full-width" style="flex-direction:row;align-items:center;gap:.75rem">
+          <label class="form-label" style="margin:0">Published</label>
+          <input type="checkbox" ${p.published ? 'checked' : ''} data-bi="${i}" data-bfield="published" style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer" />
+          <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--muted)">Toggle off to keep as draft</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  /* collapse toggle */
+  container.querySelectorAll('.project-block__header').forEach(h => {
+    h.addEventListener('click', e => {
+      if (e.target.closest('button')) return;
+      h.closest('.project-block').classList.toggle('collapsed');
+    });
+  });
+
+  /* field changes */
+  container.querySelectorAll('[data-bfield]').forEach(inp => {
+    const ev = inp.type === 'checkbox' ? 'change' : 'input';
+    inp.addEventListener(ev, e => {
+      const i    = +e.target.dataset.bi;
+      const field = e.target.dataset.bfield;
+      if (field === 'published') {
+        blogData[i].published = e.target.checked;
+        /* update badge */
+        const badge = document.querySelector(`#blog-block-${blogData[i].id} .project-block__title-row span:last-child`);
+        if (badge) {
+          badge.textContent   = blogData[i].published ? 'Live' : 'Draft';
+          badge.style.background = blogData[i].published ? 'color-mix(in srgb,var(--accent) 12%,transparent)' : 'var(--bg)';
+          badge.style.color      = blogData[i].published ? 'var(--accent)' : 'var(--muted)';
+        }
+      } else if (field === 'tags') {
+        blogData[i].tags = e.target.value.split(',').map(t => t.trim()).filter(Boolean);
+      } else {
+        blogData[i][field] = e.target.value;
+        if (field === 'title') {
+          const span = h => h.querySelector('.project-block__title-row span:nth-child(2)');
+          const block = document.getElementById(`blog-block-${blogData[i].id}`);
+          if (block) {
+            const s = span(block);
+            if (s) s.textContent = e.target.value || 'Untitled Post';
+          }
+        }
+      }
+    });
+  });
+
+  /* per-post save */
+  container.querySelectorAll('[data-save-post]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      save('portfolio_blog', blogData);
+      showToast('toast-blog', '✓ Post saved');
+    });
+  });
+
+  /* delete */
+  container.querySelectorAll('[data-del-post]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      if (!confirm('Delete this post?')) return;
+      blogData.splice(+e.currentTarget.dataset.delPost, 1);
+      renderBlogEditor();
+    });
+  });
+}
+
+function loadBlogTab() {
+  blogData = JSON.parse(JSON.stringify(load('portfolio_blog', [])));
+  renderBlogEditor();
+}
+
+function saveBlog() {
+  save('portfolio_blog', blogData);
+  showToast('toast-blog');
+}
+
+document.getElementById('addPost')?.addEventListener('click', () => {
+  const today = new Date().toISOString().split('T')[0];
+  blogData.unshift({ id: nextBlogId(), title: 'New Post', date: today, tags: [], content: '', published: false, _open: true });
+  renderBlogEditor();
+});
+
 /* ─── SECURITY TAB ─────────────────────────────────────────── */
 document.getElementById('changePasswordBtn').addEventListener('click', async () => {
   const np = document.getElementById('newPassword').value;
@@ -387,6 +545,8 @@ const TAB_LOADERS = {
   skills:   loadSkillsTab,
   projects: loadProjectsTab,
   contact:  loadContactTab,
+  building: loadBuildingTab,
+  blog:     loadBlogTab,
   security: () => {},
 };
 
@@ -395,6 +555,8 @@ const SAVE_HANDLERS = {
   skills:   saveSkills,
   projects: saveProjects,
   contact:  saveContact,
+  building: saveBuilding,
+  blog:     saveBlog,
 };
 
 function switchTab(name) {
